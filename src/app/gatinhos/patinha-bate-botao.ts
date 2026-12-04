@@ -1,5 +1,5 @@
-import { Component, input } from '@angular/core';
-import { CONTORNO } from '../compartilhado/cores';
+import { Component, computed, input } from '@angular/core';
+import { NomePelagem, montarPelagem } from '../compartilhado/cores';
 
 /**
  * 🐾 Uma patinha sai de trás da borda e dá um tapinha no botão,
@@ -12,13 +12,13 @@ import { CONTORNO } from '../compartilhado/cores';
     <div class="cena" [style.--intervalo]="intervalo() + 's'">
       <svg class="pata" viewBox="0 0 120 40" aria-hidden="true">
         <!-- braço -->
-        <rect x="-10" y="8" width="100" height="24" rx="12" [attr.fill]="cor()" [attr.stroke]="contorno" stroke-width="2" />
+        <rect x="-10" y="8" width="100" height="24" rx="12" [attr.fill]="p().cor" [attr.stroke]="p().contorno" stroke-width="2" />
         <!-- patinha e almofadinhas -->
-        <circle cx="96" cy="20" r="15" [attr.fill]="cor()" [attr.stroke]="contorno" stroke-width="2" />
-        <ellipse cx="101" cy="20" rx="5" ry="6" fill="#f7a8b8" />
-        <circle cx="105" cy="9" r="3" fill="#f7a8b8" />
-        <circle cx="109" cy="17" r="3" fill="#f7a8b8" />
-        <circle cx="108" cy="27" r="3" fill="#f7a8b8" />
+        <circle cx="96" cy="20" r="15" [attr.fill]="corPata()" [attr.stroke]="p().contorno" stroke-width="2" />
+        <ellipse cx="101" cy="20" rx="5" ry="6" [attr.fill]="corAlmofada()" />
+        <circle cx="105" cy="9" r="3" [attr.fill]="corAlmofada()" />
+        <circle cx="109" cy="17" r="3" [attr.fill]="corAlmofada()" />
+        <circle cx="108" cy="27" r="3" [attr.fill]="corAlmofada()" />
       </svg>
       <button type="button">{{ texto() }}</button>
     </div>
@@ -49,10 +49,17 @@ import { CONTORNO } from '../compartilhado/cores';
 export class PatinhaBateBotao {
   /** Texto do botão. */
   readonly texto = input('Não aperte!');
-  /** Cor da pelagem da patinha. */
-  readonly cor = input('#f3e9dc');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('branco');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Segundos entre um tapinha e outro. */
   readonly intervalo = input(2.4);
 
-  protected readonly contorno = CONTORNO;
+  /** Cores finais (pelagem + cor personalizada). */
+  protected readonly p = computed(() => montarPelagem(this.pelagem(), this.cor()));
+  /** Almofadinhas: rosadas, ou cinza-escuro em gatos pretos. */
+  protected readonly corAlmofada = computed(() => (this.p().padrao === 'liso' && this.pelagem() === 'preto' ? '#4b3f49' : '#f7a8b8'));
+  /** Patinha branca no frajola (as "meias" brancas). */
+  protected readonly corPata = computed(() => (this.p().padrao === 'frajola' ? this.p().detalhe : this.p().cor));
 }

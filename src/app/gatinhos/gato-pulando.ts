@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🦘 Gatinho pulando sem parar, com efeito de "massinha":
@@ -11,7 +12,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   imports: [GatoFrente],
   template: `
     <div class="pulo" [style.--altura]="-altura() + 'px'" [style.--duracao]="duracao() + 's'">
-      <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" [olharY]="-0.6" />
+      <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [olharY]="-0.6" />
     </div>
     <div class="sombra" [style.--duracao]="duracao() + 's'"></div>
   `,
@@ -29,8 +30,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   `,
 })
 export class GatoPulando {
-  /** Cor da pelagem. */
-  readonly cor = input('#9aa5b1');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('rajado');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(64);
   /** Altura do pulo em pixels. */

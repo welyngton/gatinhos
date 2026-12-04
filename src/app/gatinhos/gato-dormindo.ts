@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 😴 Gatinho dormindo: olhos fechados, respiração lenta e
@@ -13,7 +14,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
       @for (z of zs(); track $index) {
         <span class="z" [style.animation-delay]="z.atraso" [style.font-size.px]="z.tamanho">z</span>
       }
-      <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" [dormindo]="true" [abanarRabo]="false" />
+      <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [dormindo]="true" [abanarRabo]="false" />
     </div>
   `,
   styles: `
@@ -28,8 +29,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   `,
 })
 export class GatoDormindo {
-  /** Cor da pelagem. */
-  readonly cor = input('#4a4453');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('preto');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(90);
   /** Quantas letrinhas "Z" ficam subindo. */

@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /** Lado do botão de onde o gatinho aparece. */
 export type LadoEspiao = 'cima' | 'esquerda' | 'direita';
@@ -19,7 +20,7 @@ export type LadoEspiao = 'cima' | 'esquerda' | 'direita';
   template: `
     <span class="janela" [class]="lado()" [style.--t]="tamanho() + 'px'">
       <span class="gato">
-        <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" [olharY]="0.8" [abanarRabo]="false" />
+        <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [olharY]="0.8" [abanarRabo]="false" />
       </span>
     </span>
     <button type="button" class="botao">{{ texto() }}</button>
@@ -48,8 +49,10 @@ export class GatoEspiaoBotao {
   readonly texto = input('Passe o mouse');
   /** De qual lado do botão o gato aparece. */
   readonly lado = input<LadoEspiao>('cima');
-  /** Cor da pelagem. */
-  readonly cor = input('#4a4453');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('preto');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(56);
 }

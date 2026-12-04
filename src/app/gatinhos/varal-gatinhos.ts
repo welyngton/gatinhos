@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
-import { LISTA_PELAGENS } from '../compartilhado/cores';
+import { NOMES_PELAGENS } from '../compartilhado/cores';
 
 /**
  * 👕 Varal de gatinhos: vários gatos pendurados num fio, balançando
@@ -15,7 +15,7 @@ import { LISTA_PELAGENS } from '../compartilhado/cores';
       @for (gato of gatos(); track $index) {
         <div class="pendente" [style.animation-delay]="gato.atraso">
           <span class="prendedor"></span>
-          <app-gato-frente [cor]="gato.cor" [tamanho]="tamanho()" bracos="cima" [olharX]="gato.olhar" />
+          <app-gato-frente [pelagem]="gato.pelagem" [tamanho]="tamanho()" bracos="cima" [olharX]="gato.olhar" />
         </div>
       }
     </div>
@@ -39,7 +39,7 @@ export class VaralGatinhos {
 
   protected readonly gatos = computed(() =>
     Array.from({ length: this.quantidade() }, (_, i) => ({
-      cor: LISTA_PELAGENS[i % LISTA_PELAGENS.length],
+      pelagem: NOMES_PELAGENS[i % NOMES_PELAGENS.length],
       atraso: `${-i * this.defasagem()}s`,
       olhar: i % 2 ? 0.7 : -0.7,
     })),

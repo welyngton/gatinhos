@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { GatoPerfil, Marcha, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { criarLoop, limitar } from '../compartilhado/animacao';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🙈 Gatinho tímido que FOGE do mouse.
@@ -14,19 +15,21 @@ import { criarLoop, limitar } from '../compartilhado/animacao';
   host: { '(mousemove)': 'aoMoverMouse($event)', '(mouseleave)': 'mouse = null' },
   template: `
     <div class="gato" [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'">
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="fugindo()" [velocidade]="2.4" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="fugindo()" [marcha]="marcha()" [velocidade]="ritmo()" />
     </div>
     <p class="dica">Tente pegar o gatinho!</p>
   `,
   styles: `
     :host { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; }
     .gato { position: absolute; left: 0; top: 0; pointer-events: none; }
-    .dica { position: absolute; bottom: 4px; width: 100%; text-align: center; margin: 0; font-size: 12px; color: #9c8b7a; }
+    .dica { position: absolute; bottom: 4px; width: 100%; text-align: center; margin: 0; font-size: 12px; color: #6b5a8a; }
   `,
 })
 export class GatoFogeMouse {
-  /** Cor da pelagem. */
-  readonly cor = input('#4a4453');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('preto');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(56);
   /** Distância (px) a partir da qual o gato fica com medo. */
@@ -41,6 +44,8 @@ export class GatoFogeMouse {
   protected readonly y = signal(80);
   protected readonly fugindo = signal(false);
   protected readonly esquerda = signal(false);
+  protected readonly marcha = signal<Marcha>('andar');
+  protected readonly ritmo = signal(1);
 
   constructor() {
     criarLoop((dt) => {
@@ -58,6 +63,7 @@ export class GatoFogeMouse {
       if (medo <= 0) return;
 
       const passo = this.velocidade() * medo * dt;
+      this.ajustarPassada(this.velocidade() * medo);
       const maxX = this.host.clientWidth - this.tamanho();
       const maxY = this.host.clientHeight - this.tamanho() * 0.7;
       let novoX = this.x() + (dx / dist) * passo;
@@ -77,5 +83,12 @@ export class GatoFogeMouse {
   protected aoMoverMouse(evento: MouseEvent): void {
     const caixa = this.host.getBoundingClientRect();
     this.mouse = { x: evento.clientX - caixa.left, y: evento.clientY - caixa.top };
+  }
+
+  /** Escolhe passada e ritmo das patas a partir da velocidade atual (px/s). */
+  private ajustarPassada(pxPorSegundo: number): void {
+    const marcha: Marcha = pxPorSegundo > 110 ? 'trote' : 'andar';
+    this.marcha.set(marcha);
+    this.ritmo.set(ritmoDasPatas(pxPorSegundo, this.tamanho(), marcha));
   }
 }

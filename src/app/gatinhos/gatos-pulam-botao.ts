@@ -1,12 +1,12 @@
 import { Component, input, signal } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
-import { pelagemAleatoria } from '../compartilhado/cores';
+import { NomePelagem, pelagemAleatoria } from '../compartilhado/cores';
 import { aleatorio } from '../compartilhado/animacao';
 
 /** Um gatinho que saltou do botão. */
 interface Salto {
   id: number;
-  cor: string;
+  pelagem: NomePelagem;
   dx: number; // deslocamento horizontal final (px)
   altura: number; // altura do pulo (px, negativo = para cima)
   giro: number; // rotação final (graus)
@@ -26,7 +26,7 @@ interface Salto {
     <div class="palco">
       @for (s of saltos(); track s.id) {
         <span class="saltador" [style.--dx.px]="s.dx" [style.--altura.px]="s.altura" [style.--giro.deg]="s.giro">
-          <app-gato-frente [cor]="s.cor" [tamanho]="tamanho()" />
+          <app-gato-frente [pelagem]="s.pelagem" [tamanho]="tamanho()" />
         </span>
       }
       <button type="button" (click)="soltarGatinhos()">{{ texto() }}</button>
@@ -63,7 +63,7 @@ export class GatosPulamBotao {
   protected soltarGatinhos(): void {
     const novos: Salto[] = Array.from({ length: this.quantidade() }, () => ({
       id: this.proximoId++,
-      cor: pelagemAleatoria(),
+      pelagem: pelagemAleatoria(),
       dx: aleatorio(-160, 160),
       altura: aleatorio(-110, -50),
       giro: aleatorio(-180, 180),

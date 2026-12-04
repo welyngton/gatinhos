@@ -19,11 +19,11 @@ hljs.registerLanguage('html', xml);
     <pre [style.max-height.px]="alturaMax()"><code class="hljs" [innerHTML]="htmlRealcado()"></code></pre>
   `,
   styles: `
-    :host { display: block; border-radius: 12px; overflow: hidden; background: #2b2233; }
-    .cabecalho { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #3a2e44; color: #e8dcf0; font-size: 12px; }
+    :host { display: block; border-radius: 12px; overflow: hidden; background: #0f0a17; }
+    .cabecalho { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #24173a; color: #e9d5ff; font-size: 12px; }
     .titulo { font-family: ui-monospace, monospace; }
-    button { border: none; border-radius: 6px; padding: 3px 8px; background: #574766; color: #fff; cursor: pointer; font-size: 12px; }
-    button:hover { background: #6d5a80; }
+    button { border: none; border-radius: 6px; padding: 3px 8px; background: #6d28d9; color: #fff; cursor: pointer; font-size: 12px; }
+    button:hover { background: #7c3aed; }
     pre { margin: 0; padding: 12px; overflow: auto; font-size: 12.5px; line-height: 1.5; }
     code { font-family: ui-monospace, 'Cascadia Code', Menlo, monospace; background: none; padding: 0; }
   `,

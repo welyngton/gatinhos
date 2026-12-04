@@ -13,7 +13,7 @@ import { aleatorio } from '../compartilhado/animacao';
   template: `
     @for (g of gotas(); track $index) {
       <div class="gota" [style.left.%]="g.x" [style.animation-duration.s]="g.duracao" [style.animation-delay.s]="g.atraso">
-        <app-gato-frente [cor]="g.cor" [tamanho]="g.tamanho" [piscar]="false" [abanarRabo]="false" />
+        <app-gato-frente [pelagem]="g.pelagem" [tamanho]="g.tamanho" [piscar]="false" [abanarRabo]="false" />
       </div>
     }
   `,
@@ -42,7 +42,7 @@ export class ChuvaGatinhos {
         tamanho: aleatorio(22, 44),
         duracao,
         atraso: -aleatorio(0, duracao), // começa "no meio" para já ter gatos na tela
-        cor: pelagemAleatoria(),
+        pelagem: pelagemAleatoria(),
       };
     }),
   );

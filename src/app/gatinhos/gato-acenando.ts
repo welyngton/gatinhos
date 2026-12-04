@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 👋 Gatinho acenando com a patinha e um balão de fala.
@@ -11,7 +12,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   imports: [GatoFrente],
   template: `
     <div class="balao">{{ mensagem() }}</div>
-    <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" bracos="aceno" [velocidade]="velocidade()" />
+    <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" bracos="aceno" [velocidade]="velocidade()" />
   `,
   styles: `
     :host { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; height: 100%; }
@@ -29,8 +30,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
 export class GatoAcenando {
   /** Texto do balão de fala. */
   readonly mensagem = input('Oiê!');
-  /** Cor da pelagem. */
-  readonly cor = input('#f3e9dc');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('branco');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(90);
   /** Velocidade do aceno (1 = normal). */

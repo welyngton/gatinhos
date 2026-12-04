@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🙀 Gatinho pendurado numa barra, balançando como um pêndulo.
@@ -13,7 +14,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   template: `
     <div class="barra"></div>
     <div class="pendulo" [style.--amplitude]="amplitude() + 'deg'" [style.--duracao]="duracao() + 's'">
-      <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" bracos="cima" [olharY]="0.6" />
+      <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" bracos="cima" [olharY]="0.6" />
     </div>
   `,
   styles: `
@@ -27,8 +28,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   `,
 })
 export class GatoPendurado {
-  /** Cor da pelagem. */
-  readonly cor = input('#9aa5b1');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('rajado');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(80);
   /** Ângulo máximo do balanço, em graus. */

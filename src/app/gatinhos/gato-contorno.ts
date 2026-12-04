@@ -1,6 +1,7 @@
-import { Component, ElementRef, inject, input, signal } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { criarLoop } from '../compartilhado/animacao';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🔄 Gatinho correndo em volta das BORDAS — da caixa ou da página inteira.
@@ -15,7 +16,7 @@ import { criarLoop } from '../compartilhado/animacao';
   imports: [GatoPerfil],
   template: `
     <div class="gato" [class.fixo]="pagina()" [style.transform]="transformacao()">
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="true" [velocidade]="velocidade() / 120" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="true" marcha="trote" [velocidade]="ritmo()" />
     </div>
   `,
   styles: `
@@ -25,14 +26,19 @@ import { criarLoop } from '../compartilhado/animacao';
   `,
 })
 export class GatoContorno {
-  /** Cor da pelagem. */
-  readonly cor = input('#e76f51');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('laranja');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(50);
   /** Velocidade em pixels por segundo. */
   readonly velocidade = input(180);
   /** `false` = corre na borda da caixa; `true` = corre na borda da janela do navegador. */
   readonly pagina = input(false);
+
+  /** Ritmo das patas calculado a partir da velocidade, para não "patinar". */
+  protected readonly ritmo = computed(() => ritmoDasPatas(this.velocidade(), this.tamanho(), 'trote'));
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   private percorrido = 0;

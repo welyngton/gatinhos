@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 👀 Gatinho cujos olhos acompanham o mouse em QUALQUER lugar da página.
@@ -12,16 +13,16 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   selector: 'app-olhos-seguem-mouse',
   imports: [GatoFrente],
   host: { '(document:mousemove)': 'aoMoverMouse($event)' },
-  template: `<app-gato-frente [cor]="cor()" [tamanho]="tamanho()" [olharX]="olharX()" [olharY]="olharY()" [listras]="listras()" />`,
+  template: `<app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [olharX]="olharX()" [olharY]="olharY()" />`,
   styles: `:host { display: inline-block; }`,
 })
 export class OlhosSeguemMouse {
-  /** Cor da pelagem. */
-  readonly cor = input('#f4a261');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('laranja');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(90);
-  /** Desenha listrinhas na testa. */
-  readonly listras = input(false);
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   protected readonly olharX = signal(0);

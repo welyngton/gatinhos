@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🧶 Gatinho descendo e subindo por um fio, como um ioiô.
@@ -13,7 +14,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   template: `
     <div class="ioio" [style.--profundidade]="profundidade() + 'px'" [style.--duracao]="duracao() + 's'">
       <div class="fio"></div>
-      <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" bracos="cima" [abanarRabo]="false" />
+      <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" bracos="cima" [abanarRabo]="false" />
     </div>
   `,
   styles: `
@@ -30,8 +31,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   `,
 })
 export class GatoNoFio {
-  /** Cor da pelagem. */
-  readonly cor = input('#4a4453');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('preto');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(60);
   /** Quantos pixels o gatinho desce. */

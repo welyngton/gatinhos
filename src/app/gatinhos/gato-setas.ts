@@ -1,6 +1,7 @@
 import { Component, ElementRef, inject, input, signal } from '@angular/core';
 import { GatoPerfil } from '../compartilhado/gato-perfil';
 import { limitar } from '../compartilhado/animacao';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🎮 Gatinho controlado pelas SETAS do teclado (ou W A S D).
@@ -14,7 +15,7 @@ import { limitar } from '../compartilhado/animacao';
   host: { tabindex: '0', '(keydown)': 'aoTeclar($event)', '(blur)': 'andando.set(false)' },
   template: `
     <div class="gato" [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'">
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="andando()" [velocidade]="2" [listras]="true" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="andando()" [velocidade]="2" />
     </div>
     <p class="dica">Clique aqui e use ← ↑ → ↓ ou W A S D</p>
   `,
@@ -22,12 +23,14 @@ import { limitar } from '../compartilhado/animacao';
     :host { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; outline: none; }
     :host(:focus) { box-shadow: inset 0 0 0 3px #f4a26166; border-radius: 12px; }
     .gato { position: absolute; left: 0; top: 0; transition: transform .12s linear; }
-    .dica { position: absolute; bottom: 4px; width: 100%; text-align: center; margin: 0; font-size: 12px; color: #9c8b7a; }
+    .dica { position: absolute; bottom: 4px; width: 100%; text-align: center; margin: 0; font-size: 12px; color: #6b5a8a; }
   `,
 })
 export class GatoSetas {
-  /** Cor da pelagem. */
-  readonly cor = input('#d4a373');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('frajola');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(64);
   /** Quantos pixels o gato anda a cada tecla. */

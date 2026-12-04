@@ -32,6 +32,23 @@
     </div>
   </div>
 
+  <!-- Troca de pelagem ao vivo -->
+  @if (temPelagem()) {
+    <div class="pelagens" role="group" aria-label="Trocar pelagem">
+      @for (op of opcoesPelagem; track op.nome) {
+        <button type="button" class="amostra" [class.ativa]="pelagemEscolhida() === op.nome && !corEscolhida()"
+                [title]="op.rotulo" [attr.aria-label]="op.rotulo" (click)="escolherPelagem(op.nome)"
+                [style.--c1]="op.cor" [style.--c2]="op.padrao === 'liso' ? op.cor : op.detalhe"></button>
+      }
+      <label class="seletor" title="Cor personalizada">
+        🎨<input type="color" [value]="corEscolhida() || '#a855f7'" (input)="escolherCor($event)" />
+      </label>
+      @if (pelagemEscolhida() || corEscolhida()) {
+        <button type="button" class="limpar" (click)="limparCores()">limpar</button>
+      }
+    </div>
+  }
+
   <!-- Parâmetros (inputs) do componente -->
   @if (codigo()?.parametros?.length) {
     <h3>Parâmetros</h3>

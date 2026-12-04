@@ -1,5 +1,6 @@
-import { Component, input } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { Component, computed, input } from '@angular/core';
+import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🌀 Gatinho correndo em círculos atrás do próprio rabo.
@@ -14,7 +15,7 @@ import { GatoPerfil } from '../compartilhado/gato-perfil';
   template: `
     <div class="orbita" [style.--duracao]="duracao() + 's'">
       <div class="gato" [style.--raio]="raio() + 'px'">
-        <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="true" [velocidade]="2.5" [listras]="true" />
+        <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="true" marcha="trote" [velocidade]="ritmo()" />
       </div>
     </div>
     <span class="poeira"></span>
@@ -30,12 +31,19 @@ import { GatoPerfil } from '../compartilhado/gato-perfil';
   `,
 })
 export class GatoPerseguindoRabo {
-  /** Cor da pelagem. */
-  readonly cor = input('#d4a373');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('frajola');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(60);
   /** Raio do círculo em pixels. */
   readonly raio = input(30);
   /** Segundos por volta completa. */
   readonly duracao = input(1.4);
+
+  /** Velocidade na borda do círculo (2πr / duração) → ritmo das patas. */
+  protected readonly ritmo = computed(() =>
+    ritmoDasPatas((2 * Math.PI * (this.raio() + this.tamanho() * 0.3)) / this.duracao(), this.tamanho(), 'trote'),
+  );
 }

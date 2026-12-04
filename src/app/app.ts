@@ -3,14 +3,14 @@ import { EXEMPLOS } from './catalogo';
 import { Categoria } from './vitrine/tipos';
 import { CaixaExemplo } from './vitrine/caixa-exemplo';
 import { OlhosSeguemMouse } from './gatinhos/olhos-seguem-mouse';
-import { GatoCorrendo } from './gatinhos/gato-correndo';
+import { FilaGatinhos } from './gatinhos/fila-gatinhos';
 
 /**
  * Página principal: cabeçalho, filtro por categoria e a grade de caixinhas.
  */
 @Component({
   selector: 'app-root',
-  imports: [CaixaExemplo, OlhosSeguemMouse, GatoCorrendo],
+  imports: [CaixaExemplo, OlhosSeguemMouse, FilaGatinhos],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

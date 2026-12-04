@@ -1,6 +1,7 @@
 import { Component, input, signal } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { GatoPerfil, Marcha, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { criarLoop } from '../compartilhado/animacao';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🐾 Gatinho que persegue o mouse pela PÁGINA INTEIRA.
@@ -15,7 +16,7 @@ import { criarLoop } from '../compartilhado/animacao';
   host: { '(document:mousemove)': 'alvo = { x: $event.clientX, y: $event.clientY }' },
   template: `
     <div class="gato" [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'">
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="andando()" [velocidade]="1.8" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="andando()" [marcha]="marcha()" [velocidade]="ritmo()" />
     </div>
   `,
   styles: `
@@ -23,8 +24,10 @@ import { criarLoop } from '../compartilhado/animacao';
   `,
 })
 export class GatoMousePagina {
-  /** Cor da pelagem. */
-  readonly cor = input('#4a4453');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('preto');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(60);
   /** Distância (px) em que o gatinho para antes de alcançar o mouse. */
@@ -37,6 +40,8 @@ export class GatoMousePagina {
   protected readonly y = signal(innerHeight - 80);
   protected readonly andando = signal(false);
   protected readonly esquerda = signal(false);
+  protected readonly marcha = signal<Marcha>('andar');
+  protected readonly ritmo = signal(1);
 
   constructor() {
     criarLoop((dt) => {
@@ -53,9 +58,17 @@ export class GatoMousePagina {
 
       // Anda no máximo `velocidadeMax * dt` pixels neste quadro
       const passo = Math.min(falta, this.velocidadeMax() * dt);
+      this.ajustarPassada(passo / dt);
       this.x.set(this.x() + (dx / dist) * passo);
       this.y.set(this.y() + (dy / dist) * passo);
       if (Math.abs(dx) > 4) this.esquerda.set(dx < 0);
     });
+  }
+
+  /** Escolhe passada e ritmo das patas a partir da velocidade atual (px/s). */
+  private ajustarPassada(pxPorSegundo: number): void {
+    const marcha: Marcha = pxPorSegundo > 110 ? 'trote' : 'andar';
+    this.marcha.set(marcha);
+    this.ritmo.set(ritmoDasPatas(pxPorSegundo, this.tamanho(), marcha));
   }
 }

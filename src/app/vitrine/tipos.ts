@@ -16,7 +16,7 @@ export interface CodigoFonte {
 }
 
 /** Categorias usadas no filtro do topo da página. */
-export type Categoria = 'Base' | 'Correndo' | 'Pendurados' | 'Mouse' | 'Teclado' | 'Botões' | 'Patinhas' | 'Diversão';
+export type Categoria = 'Andando' | 'Pendurados' | 'Mouse' | 'Teclado' | 'Botões' | 'Patinhas' | 'Fofuras' | 'Base';
 
 /** Descrição de uma caixinha de exemplo. */
 export interface Exemplo {

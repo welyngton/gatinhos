@@ -3,35 +3,37 @@
 .topo {
   position: relative;
   overflow: hidden;
-  padding: 36px 24px 56px;
-  background: linear-gradient(135deg, #f4a261, #e76f51);
-  color: #fff;
+  padding: 36px 24px 70px;
+  background: radial-gradient(circle at 80% 0%, #6d28d9 0%, transparent 55%), linear-gradient(135deg, #1e0b3b, #0b0612);
+  color: #f3ecff;
+  border-bottom: 1px solid #2f2145;
 }
 .titulo { max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 20px; }
 h1 { margin: 0 0 6px; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -0.02em; }
-.titulo p { margin: 0; max-width: 640px; line-height: 1.5; opacity: 0.95; }
-/* Um gatinho branco correndo no rodapé do cabeçalho */
-.faixa-corrida { position: absolute; left: 0; right: 0; bottom: -6px; height: 60px; opacity: 0.85; }
+h1 span { background: linear-gradient(90deg, #c084fc, #f0abfc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.titulo p { margin: 0; max-width: 660px; line-height: 1.5; color: #cdbfe6; }
+/* Gatinhos andando no rodapé do cabeçalho */
+.faixa-corrida { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; }
 
 .filtros {
   position: sticky; top: 0; z-index: 10;
   display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
-  padding: 12px; background: #fff8f1ee; backdrop-filter: blur(6px);
-  border-bottom: 1px solid #f1e3d6;
+  padding: 12px; background: #0b0612e6; backdrop-filter: blur(8px);
+  border-bottom: 1px solid #2f2145;
 }
 .filtros button {
-  border: 2px solid #f1d9c4; background: #fff; color: #8a5a3b; border-radius: 999px;
+  border: 2px solid #3b2a5c; background: #150d22; color: #d8b4fe; border-radius: 999px;
   padding: 6px 14px; font: inherit; font-weight: 600; cursor: pointer;
 }
 .filtros button span { font-size: 0.75rem; opacity: 0.7; }
-.filtros button.ativo { background: #f4a261; border-color: #f4a261; color: #fff; }
+.filtros button.ativo { background: #7c3aed; border-color: #a78bfa; color: #fff; }
 
 .grade {
-  max-width: 1280px; margin: 24px auto; padding: 0 16px;
+  max-width: 1320px; margin: 24px auto; padding: 0 16px;
   display: grid; gap: 22px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   align-items: start;
 }
 
-footer { text-align: center; padding: 30px 16px 40px; color: #9c8b7a; font-size: 0.9rem; }
-footer a { color: #e76f51; }
+footer { text-align: center; padding: 30px 16px 40px; color: #8b7aa8; font-size: 0.9rem; }
+footer a { color: #c084fc; }

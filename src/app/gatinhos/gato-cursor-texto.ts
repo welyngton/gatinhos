@@ -1,5 +1,6 @@
 import { Component, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * ⌨️ Gatinho que segue o CURSOR DO TECLADO (o "caret") enquanto você digita.
@@ -16,7 +17,7 @@ import { GatoPerfil } from '../compartilhado/gato-perfil';
   host: { '(document:selectionchange)': 'seguirCursor()' },
   template: `
     <div class="gato" [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'">
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="andando()" [velocidade]="2" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="andando()" [velocidade]="2" />
     </div>
     <div #editor class="editor" contenteditable="true" spellcheck="false" (input)="seguirCursor()">{{ textoInicial() }}</div>
   `,
@@ -31,8 +32,10 @@ import { GatoPerfil } from '../compartilhado/gato-perfil';
   `,
 })
 export class GatoCursorTexto {
-  /** Cor da pelagem. */
-  readonly cor = input('#9aa5b1');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('rajado');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(46);
   /** Texto que já aparece na área editável. */

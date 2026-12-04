@@ -1,5 +1,6 @@
 import { Component, input, signal } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 📦 Gatinho escondido numa caixa de papelão.
@@ -16,7 +17,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
       <!-- Janela com overflow: hidden; corta o gato na altura do fundo da caixa -->
       <div class="janela">
         <div class="gato">
-          <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" [bracos]="fora() ? 'aceno' : 'baixo'" />
+          <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [bracos]="fora() ? 'aceno' : 'baixo'" />
         </div>
       </div>
       <div class="aba esq"></div>
@@ -46,8 +47,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   `,
 })
 export class GatoCaixaPapelao {
-  /** Cor da pelagem. */
-  readonly cor = input('#d4a373');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('frajola');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(80);
   /** Texto escrito na caixa. */

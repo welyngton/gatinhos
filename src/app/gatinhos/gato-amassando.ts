@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { GatoFrente } from '../compartilhado/gato-frente';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🍞 Gatinho "amassando pãozinho" numa almofada: as patinhas da frente
@@ -12,7 +13,7 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   imports: [GatoFrente],
   template: `
     <div class="cena" [style.--ritmo]="0.8 / velocidade() + 's'">
-      <app-gato-frente [cor]="cor()" [tamanho]="tamanho()" [amassar]="true" [velocidade]="velocidade()" [olharY]="0.4" [listras]="true" />
+      <app-gato-frente [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [amassar]="true" [velocidade]="velocidade()" [olharY]="0.4" />
       <div class="almofada"></div>
     </div>
   `,
@@ -28,8 +29,10 @@ import { GatoFrente } from '../compartilhado/gato-frente';
   `,
 })
 export class GatoAmassando {
-  /** Cor da pelagem. */
-  readonly cor = input('#f4a261');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('laranja');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(90);
   /** Velocidade das patinhas (1 = normal, 2 = o dobro). */

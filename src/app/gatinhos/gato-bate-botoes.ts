@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input, signal, viewChildren } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 💥 Gatinho atrapalhado que corre até um botão ALEATÓRIO, dá uma
@@ -27,7 +28,7 @@ import { GatoPerfil } from '../compartilhado/gato-perfil';
       [style.transition-duration.s]="duracaoCorrida()"
       [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'"
     >
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="correndo()" [velocidade]="2" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="correndo()" marcha="trote" [velocidade]="ritmo()" />
     </div>
   `,
   styles: `
@@ -51,14 +52,19 @@ import { GatoPerfil } from '../compartilhado/gato-perfil';
 export class GatoBateBotoes {
   /** Textos dos botões (a quantidade de botões vem daqui). */
   readonly rotulos = input(['Miau', 'Ração', 'Soneca', 'Novelo', 'Petisco', 'Caixa']);
-  /** Cor da pelagem. */
-  readonly cor = input('#f4a261');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('laranja');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(50);
   /** Velocidade de corrida em pixels por segundo. */
   readonly velocidade = input(260);
   /** Milissegundos de "tontura" depois de cada batida, antes de correr de novo. */
   readonly pausa = input(500);
+
+  /** Ritmo das patas calculado a partir da velocidade, para não "patinar". */
+  protected readonly ritmo = computed(() => ritmoDasPatas(this.velocidade(), this.tamanho(), 'trote'));
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   private readonly botoes = viewChildren<ElementRef<HTMLButtonElement>>('botao');

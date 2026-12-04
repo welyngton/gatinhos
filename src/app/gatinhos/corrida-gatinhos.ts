@@ -1,48 +1,60 @@
-import { Component, computed, input } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
-import { LISTA_PELAGENS } from '../compartilhado/cores';
+import { Component, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
+import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { NOMES_PELAGENS } from '../compartilhado/cores';
 import { aleatorio } from '../compartilhado/animacao';
 
 /**
- * 🏁 Corrida de gatinhos: vários gatos, cada um na sua raia e com
- * velocidade sorteada. Mostra como reaproveitar o `app-gato-perfil`
- * dentro de um `@for`.
+ * 🏁 Corrida de gatinhos: um de cada pelagem, cada um na sua raia,
+ * trotando com velocidade sorteada. Mostra como reaproveitar o
+ * `app-gato-perfil` dentro de um `@for`.
  */
 @Component({
   selector: 'app-corrida-gatinhos',
   imports: [GatoPerfil],
   template: `
-    @for (corredor of corredores(); track $index) {
+    @for (c of corredores(); track $index) {
       <div class="raia">
-        <div class="corredor" [style.animation-duration]="corredor.duracao + 's'" [style.animation-delay]="corredor.atraso + 's'">
-          <app-gato-perfil [cor]="corredor.cor" [tamanho]="tamanho()" [correndo]="true" [velocidade]="5 / corredor.duracao" />
+        <div class="corredor" [style.animation-duration.s]="c.duracao" [style.animation-delay.s]="c.atraso">
+          <app-gato-perfil [pelagem]="c.pelagem" [tamanho]="tamanho()" [andando]="true" marcha="trote" [velocidade]="c.ritmo" />
         </div>
       </div>
     }
   `,
   styles: `
-    :host { display: flex; flex-direction: column; justify-content: space-evenly; width: 100%; height: 100%; overflow: hidden; }
-    .raia { position: relative; flex: 1; border-bottom: 2px dashed #e7d7c9; }
-    .corredor { position: absolute; bottom: 2px; animation: correr 4s linear infinite; }
+    :host { display: flex; flex-direction: column; width: 100%; height: 100%; overflow: hidden; }
+    .raia { position: relative; flex: 1; border-bottom: 2px dashed #c9b6ea; }
+    .corredor { position: absolute; bottom: 1px; animation: correr 4s linear infinite; }
     @keyframes correr { from { left: -90px; } to { left: 100%; } }
   `,
 })
 export class CorridaGatinhos {
-  /** Quantos gatinhos participam da corrida. */
-  readonly quantidade = input(3);
+  /** Quantos gatinhos participam (as pelagens se repetem depois de 5). */
+  readonly quantidade = input(5);
   /** Largura de cada gatinho em pixels. */
-  readonly tamanho = input(56);
-  /** Tempo mínimo (s) para cruzar a pista; cada gato sorteia um valor entre o mínimo e o máximo. */
-  readonly tempoMin = input(2.5);
-  /** Tempo máximo (s) para cruzar a pista. */
-  readonly tempoMax = input(6);
+  readonly tamanho = input(54);
+  /** Velocidade mínima sorteada, em pixels por segundo. */
+  readonly velocidadeMin = input(60);
+  /** Velocidade máxima sorteada, em pixels por segundo. */
+  readonly velocidadeMax = input(140);
 
-  /** Sorteia cor, duração e atraso de cada corredor. */
+  private readonly host = inject(ElementRef).nativeElement as HTMLElement;
+  private readonly largura = signal(400);
+
+  /** Sorteia velocidade e atraso de cada corredor e calcula o ritmo das patas. */
   protected readonly corredores = computed(() =>
-    Array.from({ length: this.quantidade() }, (_, i) => ({
-      cor: LISTA_PELAGENS[i % LISTA_PELAGENS.length],
-      duracao: aleatorio(this.tempoMin(), this.tempoMax()),
-      atraso: -aleatorio(0, 3),
-    })),
+    Array.from({ length: this.quantidade() }, (_, i) => {
+      const v = aleatorio(this.velocidadeMin(), this.velocidadeMax());
+      const duracao = (this.largura() + 90) / v;
+      return {
+        pelagem: NOMES_PELAGENS[i % NOMES_PELAGENS.length],
+        duracao,
+        atraso: -aleatorio(0, duracao),
+        ritmo: ritmoDasPatas(v, this.tamanho(), 'trote'),
+      };
+    }),
   );
+
+  constructor() {
+    afterNextRender(() => this.largura.set(this.host.clientWidth || 400));
+  }
 }

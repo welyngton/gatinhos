@@ -1,5 +1,5 @@
 /* Estilos globais */
-@import 'highlight.js/styles/atom-one-dark.css';
+@import 'highlight.js/styles/tokyo-night-dark.css';
 
 * { box-sizing: border-box; }
 
@@ -8,11 +8,13 @@ html { scroll-behavior: smooth; }
 body {
   margin: 0;
   font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  background: #fff8f1;
-  color: #3b2a2a;
+  background: #0b0612;
+  color: #ece4f7;
 }
 
 /* Respeita quem prefere menos movimento: as animações ficam bem mais lentas */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 20s !important; }
 }
+
+::selection { background: #7c3aed; color: #fff; }

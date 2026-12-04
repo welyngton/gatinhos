@@ -1,6 +1,7 @@
-import { Component, ElementRef, inject, input, signal } from '@angular/core';
-import { GatoPerfil } from '../compartilhado/gato-perfil';
+import { Component, computed, ElementRef, inject, input, signal } from '@angular/core';
+import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { aleatorio, criarLoop } from '../compartilhado/animacao';
+import { NomePelagem } from '../compartilhado/cores';
 
 /**
  * 🔴 Gatinho perseguindo um pontinho de laser.
@@ -16,7 +17,7 @@ import { aleatorio, criarLoop } from '../compartilhado/animacao';
   template: `
     <span class="laser" [style.transform]="'translate(' + laserX() + 'px,' + laserY() + 'px)'"></span>
     <div class="gato" [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'">
-      <app-gato-perfil [cor]="cor()" [tamanho]="tamanho()" [correndo]="correndo()" [velocidade]="2.2" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="correndo()" marcha="trote" [velocidade]="ritmo()" />
     </div>
     <p class="dica">Clique para mover o laser</p>
   `,
@@ -27,18 +28,23 @@ import { aleatorio, criarLoop } from '../compartilhado/animacao';
       background: #ff1744; box-shadow: 0 0 10px 4px #ff174488; transition: transform .25s ease-out;
     }
     .gato { position: absolute; left: 0; top: 0; pointer-events: none; }
-    .dica { position: absolute; bottom: 4px; width: 100%; text-align: center; margin: 0; font-size: 12px; color: #9c8b7a; }
+    .dica { position: absolute; bottom: 4px; width: 100%; text-align: center; margin: 0; font-size: 12px; color: #6b5a8a; }
   `,
 })
 export class GatoLaser {
-  /** Cor da pelagem. */
-  readonly cor = input('#f3e9dc');
+  /** Pelagem: `preto`, `branco`, `frajola`, `rajado` ou `laranja`. */
+  readonly pelagem = input<NomePelagem>('branco');
+  /** Cor personalizada do pelo (vazio = usa a cor da pelagem). */
+  readonly cor = input('');
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(56);
   /** Velocidade do gato em pixels por segundo. */
   readonly velocidade = input(220);
   /** Milissegundos entre os pulos automáticos do laser. */
   readonly intervaloLaser = input(1500);
+
+  /** Ritmo das patas calculado a partir da velocidade, para não "patinar". */
+  protected readonly ritmo = computed(() => ritmoDasPatas(this.velocidade(), this.tamanho(), 'trote'));
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   private tempoParado = 0;
