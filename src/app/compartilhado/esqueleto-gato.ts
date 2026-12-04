@@ -62,8 +62,8 @@ const OMBRO = { x: 110, y: 54 };
  *   [traseira de cá, traseira de lá, dianteira de cá, dianteira de lá]
  */
 export const MARCHAS = {
-  andar: { ciclo: 1.0, apoio: 0.62, passada: 26, altura: 7, sobe: 2.2, fases: [0, 0.5, 0.25, 0.75] },
-  trote: { ciclo: 0.56, apoio: 0.5, passada: 36, altura: 10, sobe: 2.6, fases: [0, 0.5, 0.5, 0] },
+  andar: { ciclo: 1.0, apoio: 0.62, passada: 40, altura: 7, sobe: 2.2, fases: [0, 0.5, 0.25, 0.75] },
+  trote: { ciclo: 0.6, apoio: 0.45, passada: 50, altura: 10, sobe: 2.6, fases: [0, 0.5, 0.5, 0] },
   galope: { ciclo: 0.46, apoio: 0.2, passada: 52, altura: 16, sobe: 1.5, fases: [0, 0.07, 0.45, 0.52] },
 } as const;
 export type NomeMarcha = keyof typeof MARCHAS;

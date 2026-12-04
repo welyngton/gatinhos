@@ -20,7 +20,7 @@ export function ritmoDasPatas(pxPorSegundo: number, tamanho: number, marcha: Mar
 /** Escolhe a marcha natural para uma velocidade (px/s) e um tamanho de gato. */
 export function marchaPara(pxPorSegundo: number, tamanho: number): Marcha {
   const corposPorSegundo = pxPorSegundo / tamanho;
-  return corposPorSegundo < 0.8 ? 'andar' : corposPorSegundo < 2.2 ? 'trote' : 'galope';
+  return corposPorSegundo < 1.3 ? 'andar' : corposPorSegundo < 2.6 ? 'trote' : 'galope';
 }
 
 const f = (n: number) => n.toFixed(1);
