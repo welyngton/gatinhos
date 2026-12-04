@@ -1,0 +1,40 @@
+<header class="topo">
+  <div class="faixa-corrida">
+    <app-gato-correndo [tamanho]="56" [velocidade]="9" cor="#ffffff" />
+  </div>
+  <div class="titulo">
+    <app-olhos-seguem-mouse [tamanho]="80" [listras]="true" />
+    <div>
+      <h1>Gatinhos Animados</h1>
+      <p>
+        {{ exemplos.length }} exemplos de animações de gatinhos feitas com <strong>Angular</strong>, SVG e CSS.
+        Cada caixinha mostra a animação ao vivo, os parâmetros explicados e o código do componente.
+      </p>
+    </div>
+  </div>
+</header>
+
+<nav class="filtros" aria-label="Filtrar por categoria">
+  <button type="button" [class.ativo]="filtro() === null" (click)="filtro.set(null)">
+    Todos <span>{{ exemplos.length }}</span>
+  </button>
+  @for (c of categorias; track c) {
+    <button type="button" [class.ativo]="filtro() === c" (click)="filtro.set(c)">
+      {{ c }} <span>{{ contar(c) }}</span>
+    </button>
+  }
+</nav>
+
+<main class="grade">
+  @for (e of visiveis(); track e.id) {
+    <app-caixa-exemplo [exemplo]="e" [numero]="exemplos.indexOf(e) + 1" />
+  }
+</main>
+
+<footer>
+  <p>
+    Todos os gatinhos são desenhos originais em SVG. Código em
+    <a href="https://github.com/welyngton/gatinhos" target="_blank" rel="noopener">github.com/welyngton/gatinhos</a>.
+  </p>
+  <p>Feito com 🧡 e Angular.</p>
+</footer>
