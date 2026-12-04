@@ -1,5 +1,5 @@
 import { Component, input, signal } from '@angular/core';
-import { GatoPerfil, Marcha, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { GatoPerfil, Marcha, marchaPara, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { criarLoop } from '../compartilhado/animacao';
 import { NomePelagem } from '../compartilhado/cores';
 
@@ -67,7 +67,7 @@ export class GatoMousePagina {
 
   /** Escolhe passada e ritmo das patas a partir da velocidade atual (px/s). */
   private ajustarPassada(pxPorSegundo: number): void {
-    const marcha: Marcha = pxPorSegundo > 110 ? 'trote' : 'andar';
+    const marcha: Marcha = marchaPara(pxPorSegundo, this.tamanho());
     this.marcha.set(marcha);
     this.ritmo.set(ritmoDasPatas(pxPorSegundo, this.tamanho(), marcha));
   }

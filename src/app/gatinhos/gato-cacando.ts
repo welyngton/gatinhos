@@ -1,52 +1,36 @@
-import { Component, DestroyRef, inject, input, signal } from '@angular/core';
-import { GatoPerfil, PosePerfil } from '../compartilhado/gato-perfil';
+import { Component, ElementRef, inject, input, signal } from '@angular/core';
+import { GatoPerfil, PosePerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { NomePelagem } from '../compartilhado/cores';
+import { criarLoop } from '../compartilhado/animacao';
 
 /** Etapas da caçada, em ordem. */
 type Etapa = 'espreitar' | 'rebolar' | 'bote' | 'voltar';
 
 /**
  * 🐭 Gatinho caçando um ratinho de brinquedo:
- * 1. fica agachado espreitando;
+ * 1. fica agachado, barriga no chão, espreitando;
  * 2. rebola o bumbum (preparando o pulo!);
- * 3. dá o bote num salto em arco;
- * 4. volta para o lugar e recomeça.
- *
- * Cada etapa troca a `pose` do gato e uma classe CSS que move o corpo.
+ * 3. dá o bote: impulso, voo e pouso com as patas da frente (input `pulo`);
+ * 4. vira e volta andando para o lugar, e recomeça.
  */
 @Component({
   selector: 'app-gato-cacando',
   imports: [GatoPerfil],
   template: `
-    <div class="cena" [attr.data-etapa]="etapa()">
-      <div class="gato">
-        <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [pose]="pose()" [andando]="etapa() === 'voltar'" />
-      </div>
-      <span class="ratinho">🐭</span>
+    <div class="gato" [class.rebolando]="etapa() === 'rebolar'"
+         [style.transform]="'translateX(' + x() + 'px) scaleX(' + (etapa() === 'voltar' ? -1 : 1) + ')'">
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [pose]="pose()"
+                       [pulo]="pulo()" [alturaPulo]="35" [andando]="etapa() === 'voltar'" [velocidade]="ritmo" />
     </div>
+    <span class="ratinho" [class.pego]="etapa() === 'bote' && pulo() > 0.75">🐭</span>
   `,
   styles: `
     :host { display: block; position: relative; width: 100%; height: 100%; overflow: hidden; }
-    .cena { position: absolute; inset: 0; }
-    .gato { position: absolute; left: 20px; bottom: 10px; }
-    .ratinho { position: absolute; right: 40px; bottom: 12px; font-size: 22px; transition: transform .3s; }
-
-    /* Rebolando: o gato balança para os lados bem rápido */
-    [data-etapa='rebolar'] .gato { animation: rebolar .16s ease-in-out infinite alternate; }
-    /* O bote: salto em arco até o ratinho */
-    [data-etapa='bote'] .gato { animation: bote .65s ease-in-out forwards; }
-    [data-etapa='bote'] .ratinho { transform: translateY(-30px) rotate(25deg); transition-delay: .5s; }
-    /* Voltando: vira de costas e anda até o ponto de partida */
-    [data-etapa='voltar'] .gato { animation: voltar .9s linear forwards; }
-    [data-etapa='voltar'] app-gato-perfil { display: inline-block; transform: scaleX(-1); }
-
-    @keyframes rebolar { from { transform: translateX(-2px) rotate(-1deg); } to { transform: translateX(2px) rotate(1deg); } }
-    @keyframes voltar { from { transform: translateX(var(--alvo, 180px)); } to { transform: translateX(0); } }
-    @keyframes bote {
-      0% { transform: translate(0, 0); }
-      50% { transform: translate(calc(var(--alvo, 180px) / 2), -60px) rotate(-8deg); }
-      100% { transform: translate(var(--alvo, 180px), 0); }
-    }
+    .gato { position: absolute; left: 0; bottom: 6px; }
+    .gato.rebolando app-gato-perfil { display: inline-block; animation: rebolar .14s ease-in-out infinite alternate; transform-origin: 30% 100%; }
+    .ratinho { position: absolute; right: 30px; bottom: 8px; font-size: 22px; transition: transform .25s; }
+    .ratinho.pego { transform: translateY(-26px) rotate(30deg); }
+    @keyframes rebolar { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
   `,
 })
 export class GatoCacando {
@@ -57,29 +41,50 @@ export class GatoCacando {
   /** Largura do gatinho em pixels. */
   readonly tamanho = input(110);
 
+  private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   protected readonly etapa = signal<Etapa>('espreitar');
   protected readonly pose = signal<PosePerfil>('agachado');
-  private timer?: ReturnType<typeof setTimeout>;
-
-  /** Duração (ms) e pose de cada etapa. */
-  private readonly roteiro: Record<Etapa, { ms: number; pose: PosePerfil; proxima: Etapa }> = {
-    espreitar: { ms: 1500, pose: 'agachado', proxima: 'rebolar' },
-    rebolar: { ms: 1200, pose: 'agachado', proxima: 'bote' },
-    bote: { ms: 1300, pose: 'saltando', proxima: 'voltar' },
-    voltar: { ms: 900, pose: 'em-pe', proxima: 'espreitar' },
-  };
+  protected readonly pulo = signal(-1);
+  protected readonly x = signal(20);
+  protected ritmo = 1;
 
   constructor() {
-    this.irPara('espreitar');
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.timer));
-  }
+    let tempoNaEtapa = 0;
+    const inicioX = 20;
+    criarLoop((dt) => {
+      tempoNaEtapa += dt;
+      const T = this.tamanho();
+      // O bote termina com o nariz em cima do ratinho
+      const distanciaBote = Math.max(this.host.clientWidth - 30 - inicioX - T * 1.05, 40);
+      const trocar = (proxima: Etapa) => { this.etapa.set(proxima); tempoNaEtapa = 0; };
 
-  private irPara(etapa: Etapa): void {
-    const passo = this.roteiro[etapa];
-    this.etapa.set(etapa);
-    this.pose.set(passo.pose);
-    // No meio do bote ele estica o corpo e, ao aterrissar, fica em pé
-    if (etapa === 'bote') setTimeout(() => this.pose.set('em-pe'), 620);
-    this.timer = setTimeout(() => this.irPara(passo.proxima), passo.ms);
+      switch (this.etapa()) {
+        case 'espreitar':
+          this.pose.set('agachado');
+          if (tempoNaEtapa > 1.4) trocar('rebolar');
+          break;
+        case 'rebolar':
+          if (tempoNaEtapa > 1.1) { trocar('bote'); this.pulo.set(0.22); }
+          break;
+        case 'bote': {
+          // pulo de 0,22 (já agachado) até 1, em 0,9 s; avança só durante o voo
+          const antes = this.pulo();
+          const depois = Math.min(1, antes + dt / 0.9);
+          const voo = (p: number) => Math.min(Math.max((p - 0.42) / 0.36, 0), 1);
+          this.x.set(this.x() + (voo(depois) - voo(antes)) * distanciaBote);
+          this.pulo.set(depois);
+          if (depois >= 1 && tempoNaEtapa > 1.4) { this.pulo.set(-1); this.pose.set('em-pe'); trocar('voltar'); }
+          break;
+        }
+        case 'voltar': {
+          // vira (scaleX -1) e anda de volta até o ponto de partida
+          const v = 70;
+          this.ritmo = ritmoDasPatas(v, T);
+          this.x.set(Math.max(inicioX, this.x() - v * dt));
+          if (this.x() <= inicioX) { this.pose.set('agachado'); trocar('espreitar'); }
+          break;
+        }
+      }
+    });
   }
 }

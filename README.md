@@ -1,6 +1,6 @@
 # 🐱 Gatinhos Animados
 
-Site feito em **Angular** com **44 caixinhas de exemplos** de animações de gatinhos: andando e trotando
+Site feito em **Angular** com **45 caixinhas de exemplos** de animações de gatinhos: andando e trotando
 com passada de gato de verdade, pendurados, seguindo o mouse, seguindo o cursor do teclado, espiando
 atrás de botões, mexendo as patinhas, correndo em volta da página, batendo em botões aleatórios,
 caçando, se espreguiçando, bocejando, dormindo enroladinhos e muito mais.
@@ -50,10 +50,12 @@ src/app/
 - **Componentes standalone + signals** (`input()`, `signal()`, `computed()`), sem NgModules e sem zone.js.
 - **Dois desenhos base** (`app-gato-frente` e `app-gato-perfil`) sabem mexer patas, rabo e olhos.
   Os exemplos só decidem *onde* o gato está e *o que* ele faz.
-- **Andar de gato de verdade**: no `app-gato-perfil` cada perna tem coxa e canela articuladas, e as
-  patas seguem a sequência de um gato (traseira → dianteira do mesmo lado → o outro lado, ¼ de ciclo
-  entre cada uma). No trote, as patas andam em pares na diagonal. A função `ritmoDasPatas()` ajusta
-  o ritmo à velocidade, para as patinhas não "patinarem" no chão.
+- **Movimento de gato de verdade** (`compartilhado/esqueleto-gato.ts`): o `app-gato-perfil` é movido
+  por um esqueleto com pernas de 3 ossos calculadas por cinemática inversa — as patas ficam paradas no
+  chão enquanto apoiam. Andar em sequência lateral (traseira → dianteira do mesmo lado → o outro lado),
+  trote em diagonal, galope rotatório com a coluna encolhendo e esticando, ombros/escápulas e quadril
+  subindo e descendo, cabeça estável e pulo completo (agacha, impulso, voo, pouso com as dianteiras,
+  amortece). `ritmoDasPatas()` e `marchaPara()` casam o passo com a velocidade.
 - **Pelagens**: todo gato aceita `pelagem="preto" | "branco" | "frajola" | "rajado" | "laranja"` e,
   se quiser, `cor`, `corDetalhe` e `corOlhos` personalizadas.
 - Animações simples usam só **CSS `@keyframes`**; as interativas (mouse, teclado, laser, bordas)

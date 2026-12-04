@@ -1,11 +1,11 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input, signal } from '@angular/core';
-import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { GatoPerfil, marchaPara, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { NOMES_PELAGENS } from '../compartilhado/cores';
 import { aleatorio } from '../compartilhado/animacao';
 
 /**
  * 🏁 Corrida de gatinhos: um de cada pelagem, cada um na sua raia,
- * trotando com velocidade sorteada. Mostra como reaproveitar o
+ * correndo com velocidade sorteada (os mais rápidos galopam!). Mostra como reaproveitar o
  * `app-gato-perfil` dentro de um `@for`.
  */
 @Component({
@@ -15,7 +15,7 @@ import { aleatorio } from '../compartilhado/animacao';
     @for (c of corredores(); track $index) {
       <div class="raia">
         <div class="corredor" [style.animation-duration.s]="c.duracao" [style.animation-delay.s]="c.atraso">
-          <app-gato-perfil [pelagem]="c.pelagem" [tamanho]="tamanho()" [andando]="true" marcha="trote" [velocidade]="c.ritmo" />
+          <app-gato-perfil [pelagem]="c.pelagem" [tamanho]="tamanho()" [andando]="true" [marcha]="c.marcha" [velocidade]="c.ritmo" />
         </div>
       </div>
     }
@@ -35,7 +35,7 @@ export class CorridaGatinhos {
   /** Velocidade mínima sorteada, em pixels por segundo. */
   readonly velocidadeMin = input(60);
   /** Velocidade máxima sorteada, em pixels por segundo. */
-  readonly velocidadeMax = input(140);
+  readonly velocidadeMax = input(170);
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   private readonly largura = signal(400);
@@ -49,7 +49,8 @@ export class CorridaGatinhos {
         pelagem: NOMES_PELAGENS[i % NOMES_PELAGENS.length],
         duracao,
         atraso: -aleatorio(0, duracao),
-        ritmo: ritmoDasPatas(v, this.tamanho(), 'trote'),
+        marcha: marchaPara(v, this.tamanho()),
+        ritmo: ritmoDasPatas(v, this.tamanho(), marchaPara(v, this.tamanho())),
       };
     }),
   );

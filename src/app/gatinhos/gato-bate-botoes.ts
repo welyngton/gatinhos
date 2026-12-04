@@ -1,5 +1,5 @@
 import { Component, DestroyRef, ElementRef, computed, inject, input, signal, viewChildren } from '@angular/core';
-import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { GatoPerfil, marchaPara, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { NomePelagem } from '../compartilhado/cores';
 
 /**
@@ -28,7 +28,7 @@ import { NomePelagem } from '../compartilhado/cores';
       [style.transition-duration.s]="duracaoCorrida()"
       [style.transform]="'translate(' + x() + 'px,' + y() + 'px) scaleX(' + (esquerda() ? -1 : 1) + ')'"
     >
-      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="correndo()" marcha="trote" [velocidade]="ritmo()" />
+      <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="correndo()" [marcha]="marcha()" [velocidade]="ritmo()" />
     </div>
   `,
   styles: `
@@ -63,8 +63,9 @@ export class GatoBateBotoes {
   /** Milissegundos de "tontura" depois de cada batida, antes de correr de novo. */
   readonly pausa = input(500);
 
-  /** Ritmo das patas calculado a partir da velocidade, para não "patinar". */
-  protected readonly ritmo = computed(() => ritmoDasPatas(this.velocidade(), this.tamanho(), 'trote'));
+  /** Marcha natural para a velocidade (anda, trota ou galopa) e ritmo das patas, para não "patinar". */
+  protected readonly marcha = computed(() => marchaPara(this.velocidade(), this.tamanho()));
+  protected readonly ritmo = computed(() => ritmoDasPatas(this.velocidade(), this.tamanho(), this.marcha()));
 
   private readonly host = inject(ElementRef).nativeElement as HTMLElement;
   private readonly botoes = viewChildren<ElementRef<HTMLButtonElement>>('botao');

@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { GatoPerfil, ritmoDasPatas } from '../compartilhado/gato-perfil';
+import { GatoPerfil, marchaPara, ritmoDasPatas } from '../compartilhado/gato-perfil';
 import { NomePelagem } from '../compartilhado/cores';
 
 /**
@@ -19,7 +19,7 @@ import { NomePelagem } from '../compartilhado/cores';
         <path d="M6 14 Q20 24 34 12 M4 22 Q20 32 36 20 M10 32 Q22 20 30 4" stroke="rgba(0,0,0,.25)" stroke-width="2" fill="none" />
       </svg>
       <div class="gato andar">
-        <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="true" marcha="trote" [velocidade]="ritmo()" />
+        <app-gato-perfil [pelagem]="pelagem()" [cor]="cor()" [tamanho]="tamanho()" [andando]="true" [marcha]="marcha()" [velocidade]="ritmo()" />
       </div>
     </div>
   `,
@@ -47,5 +47,6 @@ export class GatoNovelo {
   readonly duracao = input(4.5);
 
   /** ~520px de percurso no tempo `duracao` → ritmo das patas. */
-  protected readonly ritmo = computed(() => ritmoDasPatas(520 / this.duracao(), this.tamanho(), 'trote'));
+  protected readonly marcha = computed(() => marchaPara(520 / this.duracao(), this.tamanho()));
+  protected readonly ritmo = computed(() => ritmoDasPatas(520 / this.duracao(), this.tamanho(), this.marcha()));
 }
