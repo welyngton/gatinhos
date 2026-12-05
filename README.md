@@ -1,5 +1,7 @@
 # 🐱 Gatinhos Animados
 
+🐕 **Site irmão:** [Cãezinhos Animados](https://welyngton.github.io/caezinhos/) ([código](https://github.com/welyngton/caezinhos))
+
 Site feito em **Angular** com **102 caixinhas de exemplos** de animações de gatinhos: **mini gatinhos em
 pixel art** (19 ações: andar, trotar, correr, pular, sentar, lamber a pata, bocejar, dormir, amassar
 pãozinho, espreguiçar, espreitar, arrepiar...), o **galope de um gato de verdade** (silhuetas das fotos de
